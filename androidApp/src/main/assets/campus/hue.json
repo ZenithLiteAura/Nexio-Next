@@ -1,0 +1,445 @@
+{
+  "protocol_version": 2,
+  "id": "hue_electricity",
+  "name": {
+    "zh-CN": "湖北第二师范学院",
+    "zh-TW": "湖北第二师范学院",
+    "en": "湖北第二师范学院"
+  },
+  "description": {
+    "zh-CN": "湖北第二师范学院：统一认证自动登录，查询电费、同步课表。",
+    "zh-TW": "湖北第二师范学院：統一認證自動登入，查詢電費、同步課表。",
+    "en": "Hubei University of Education: automatic SSO sign-in, electricity balance and timetable sync."
+  },
+  "version": "1.1.0",
+  "maintainer": "ZenithLiteAura",
+  "category": "school",
+  "fields": [
+    {
+      "key": "username",
+      "label": {
+        "zh-CN": "学号",
+        "zh-TW": "學號",
+        "en": "Student ID"
+      },
+      "kind": "text",
+      "required": true,
+      "default": "",
+      "group": {
+        "zh-CN": "账号配置",
+        "en": "Account"
+      }
+    },
+    {
+      "key": "password",
+      "label": {
+        "zh-CN": "统一身份认证密码",
+        "zh-TW": "統一身份認證密碼",
+        "en": "SSO password"
+      },
+      "kind": "secret",
+      "required": true,
+      "default": "",
+      "group": {
+        "zh-CN": "账号配置",
+        "en": "Account"
+      }
+    }
+  ],
+  "defs": {
+    "casOrigin": "'https://sso.hue.edu.cn'",
+    "casLogin": "'https://sso.hue.edu.cn/cas/login'",
+    "szcwEntry": "'https://szcw.hue.edu.cn/xysf/caslogin.aspx'",
+    "electricityApi": "'https://szcw.hue.edu.cn/xysf/aAppPage/index.aspx/GetRechargeInfo'",
+    "szcwApiBase": "'https://szcw.hue.edu.cn/xysf/aAppPage/index.aspx/'"
+  },
+  "login": {
+    "attempts": 1,
+    "steps": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "szcwEntry",
+          "manualRedirect": true,
+          "raw": true,
+          "headers": {
+            "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'"
+          }
+        },
+        "outputs": [
+          [
+            "execution",
+            "regexFirst(body, '<p id=\"login-page-flowkey\">([^<]+)</p>', 1)"
+          ],
+          [
+            "croypto",
+            "regexFirst(body, '<p id=\"login-croypto\">([^<]+)</p>', 1)"
+          ]
+        ],
+        "check": "contains(body, 'login-page-flowkey') && contains(body, 'login-croypto')",
+        "error": {
+          "zh-CN": "无法打开统一身份认证登录页，请检查网络后重试"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "url": "casLogin",
+          "manualRedirect": true,
+          "acceptHttpError": true,
+          "raw": true,
+          "contentType": "application/x-www-form-urlencoded",
+          "headers": {
+            "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'",
+            "Origin": "casOrigin",
+            "Referer": "casOrigin + '/cas/login'"
+          },
+          "body": [
+            [
+              "type",
+              "'UsernamePassword'"
+            ],
+            [
+              "_eventId",
+              "'submit'"
+            ],
+            [
+              "geolocation",
+              "''"
+            ],
+            [
+              "execution",
+              "execution"
+            ],
+            [
+              "captcha_code",
+              "''"
+            ],
+            [
+              "rememberMe",
+              "'false'"
+            ],
+            [
+              "username",
+              "trim(username)"
+            ],
+            [
+              "password",
+              "aesEcbEncryptB64(password, croypto)"
+            ],
+            [
+              "croypto",
+              "croypto"
+            ],
+            [
+              "captcha_payload",
+              "aesEcbEncryptB64('{}', croypto)"
+            ]
+          ]
+        },
+        "check": "contains(finalUrl, 'szcw.hue.edu.cn') && (contains(finalUrl, 'aAppPage') || contains(body, '统一支付平台') || contains(body, 'aAppPage') || contains(body, 'GetRechargeInfo'))",
+        "message": "regexFirst(body, 'id=\"login-error-msg\"[^>]*>\\\\s*<span[^>]*>([^<]+)</span', 1)",
+        "error": {
+          "zh-CN": "湖北第二师范学院统一认证登录失败，请检查学号与密码",
+          "en": "HUE CAS sign-in failed; check student ID and password"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "'https://jwxt.hue.edu.cn/sso.jsp'",
+          "raw": true,
+          "manualRedirect": true,
+          "acceptHttpError": true,
+          "headers": {
+            "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'"
+          }
+        },
+        "outputs": [
+          [
+            "jwxtRzUrl",
+            "regexFirst(body, \"href='([^']+)'\", 1)"
+          ]
+        ],
+        "check": "contains(body, 'rz.hue.edu.cn') || contains(body, 'xsMain') || contains(body, '学期理论课表')",
+        "error": {
+          "zh-CN": "打开教务系统统一认证入口失败，请稍后重试",
+          "en": "Failed to open the academic system SSO entry"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "jwxtRzUrl",
+          "raw": true,
+          "manualRedirect": true,
+          "acceptHttpError": true,
+          "headers": {
+            "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'"
+          }
+        },
+        "check": "contains(finalUrl, 'jwxt.hue.edu.cn') && (contains(finalUrl, 'xsMain') || contains(body, 'xsMain') || contains(body, '教学一体化服务平台') || contains(body, '学期理论课表'))",
+        "error": {
+          "zh-CN": "统一认证通过后进入教务系统失败，请稍后重试",
+          "en": "Failed to enter the academic system after SSO"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "'https://jwxt.hue.edu.cn/jsxsd/framework/xsMain.jsp'",
+          "raw": true,
+          "manualRedirect": true,
+          "acceptHttpError": true,
+          "headers": {
+            "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'",
+            "Referer": "'https://jwxt.hue.edu.cn/sso.jsp'"
+          }
+        },
+        "check": "contains(finalUrl, 'jwxt.hue.edu.cn') && (contains(finalUrl, 'xsMain') || contains(body, '教学一体化服务平台') || contains(body, '学期理论课表'))",
+        "error": {
+          "zh-CN": "教务系统登录失败，请稍后重试",
+          "en": "Academic system sign-in failed"
+        }
+      }
+    ],
+    "success": "contains(finalUrl, 'jwxt.hue.edu.cn') && (contains(finalUrl, 'xsMain') || contains(body, '教学一体化服务平台') || contains(body, '学期理论课表'))",
+    "message": "regexFirst(body, 'id=\"login-error-msg\"[^>]*>\\\\s*<span[^>]*>([^<]+)</span', 1)",
+    "stop": "contains(body, '用户名或密码错误') || contains(body, '密码错误') || contains(body, '账号已锁定') || contains(body, '账号被锁定')",
+    "error": {
+      "zh-CN": "登录失败，请检查学号与密码；若密码正确仍失败，请稍后重试",
+      "en": "Sign-in failed; check student ID/password or try again later"
+    },
+    "sessionTtlMinutes": 30,
+    "sessionExpired": "httpStatus == 401 || contains(body, 'caslogin.aspx') || contains(body, '统一身份认证平台') || contains(body, 'loginTemp/loginIng') || contains(body, '\"RetCode\":\"N\"') || contains(body, '\"RetCode\": \"N\"') || contains(body, 'id=\"login_content\"') || contains(body, '请先登录系统') || contains(finalUrl, '/jsxsd/xk/LoginToXk')"
+  },
+  "capabilities": [
+    {
+      "id": "electricity",
+      "kind": "records",
+      "title": {
+        "zh-CN": "电费",
+        "zh-TW": "電費",
+        "en": "Electricity"
+      },
+      "action": {
+        "zh-CN": "查询电费",
+        "en": "Check electricity"
+      },
+      "request": {
+        "method": "POST",
+        "url": "electricityApi",
+        "contentType": "application/json; charset=utf-8",
+        "headers": {
+          "Accept": "'application/json, text/plain, */*'",
+          "Origin": "'https://szcw.hue.edu.cn'",
+          "Referer": "'https://szcw.hue.edu.cn/xysf/aAppPage/index.aspx?type=1'",
+          "X-Requested-With": "'XMLHttpRequest'"
+        },
+        "bodyJson": "{'rybh': meterId, 'category': 'Synjones'}"
+      },
+      "rows": "[body['d']['Content']['CzThirdInfo']]",
+      "rowTitle": "'剩余电量 ' + str(row['Balance']) + ' 度'",
+      "columns": [
+        {
+          "label": {
+            "zh-CN": "总示数",
+            "zh-TW": "總示數",
+            "en": "Total reading"
+          },
+          "expr": "str(row['ZVlaue']) + ' KW/H'",
+          "key": "totalReading"
+        },
+        {
+          "label": {
+            "zh-CN": "最后抄表时间",
+            "zh-TW": "最後抄表時間",
+            "en": "Last meter reading"
+          },
+          "expr": "str(row['ReadTime'])",
+          "key": "time"
+        }
+      ],
+      "check": "str(body['d']['IsSuccess']) == 'true' && str(body['d']['RetCode']) == 'T'",
+      "message": "str(body['d']['RetMsg'])",
+      "errorText": {
+        "zh-CN": "电费查询失败，请稍后重试或重新登录",
+        "en": "Electricity query failed; retry later or sign in again"
+      },
+      "inputs": [
+        {
+          "key": "areaId",
+          "title": {
+            "zh-CN": "楼区",
+            "en": "Area"
+          },
+          "request": {
+            "method": "POST",
+            "url": "szcwApiBase + 'GetDfLdInfo'",
+            "contentType": "application/json; charset=utf-8",
+            "headers": {
+              "Accept": "'application/json, text/plain, */*'",
+              "Origin": "'https://szcw.hue.edu.cn'",
+              "Referer": "'https://szcw.hue.edu.cn/xysf/aAppPage/index.aspx?type=1'",
+              "X-Requested-With": "'XMLHttpRequest'"
+            }
+          },
+          "rows": "jsonDecode(str(body['d']['Content']))",
+          "value": "str(item['AreaID'])",
+          "label": "str(item['AreaName'])",
+          "check": "str(body['d']['RetCode']) == 'T'",
+          "message": "str(body['d']['RetMsg'])",
+          "error": {
+            "zh-CN": "楼区列表加载失败，请稍后重试",
+            "en": "楼区列表加载失败，请稍后重试"
+          }
+        },
+        {
+          "key": "architectureKey",
+          "title": {
+            "zh-CN": "楼栋",
+            "en": "Building"
+          },
+          "dependsOn": [
+            "areaId"
+          ],
+          "request": {
+            "method": "POST",
+            "url": "szcwApiBase + 'GetFjInfoInfo'",
+            "contentType": "application/json; charset=utf-8",
+            "headers": {
+              "Accept": "'application/json, text/plain, */*'",
+              "Origin": "'https://szcw.hue.edu.cn'",
+              "Referer": "'https://szcw.hue.edu.cn/xysf/aAppPage/index.aspx?type=1'",
+              "X-Requested-With": "'XMLHttpRequest'"
+            },
+            "bodyJson": "{'loudong': areaId}"
+          },
+          "rows": "jsonDecode(str(body['d']['Content']))",
+          "value": "str(item['ArchitectureID']) + '-' + str(item['ArchitectureBegin']) + '-' + str(item['ArchitectureStorys']) + '-' + str(item['ArchitectureUnit'])",
+          "label": "str(item['ArchitectureName'])",
+          "check": "str(body['d']['RetCode']) == 'T'",
+          "message": "str(body['d']['RetMsg'])",
+          "error": {
+            "zh-CN": "楼栋列表加载失败，请稍后重试",
+            "en": "楼栋列表加载失败，请稍后重试"
+          }
+        },
+        {
+          "key": "floor",
+          "title": {
+            "zh-CN": "楼层",
+            "en": "Floor"
+          },
+          "dependsOn": [
+            "architectureKey"
+          ],
+          "options": "let parts = split(architectureKey, '-'); let begin = int(parts[1]); let end = int(parts[2]); let unit = parts[3]; map(range(begin, end + 1), fn(i) { {'id': str(i), 'name': str(i) + unit} })",
+          "value": "str(item['id'])",
+          "label": "str(item['name'])"
+        },
+        {
+          "key": "meterId",
+          "title": {
+            "zh-CN": "房间 / 电表",
+            "en": "Room / meter"
+          },
+          "dependsOn": [
+            "architectureKey",
+            "floor"
+          ],
+          "request": {
+            "method": "POST",
+            "url": "szcwApiBase + 'GetDbInfo'",
+            "contentType": "application/json; charset=utf-8",
+            "headers": {
+              "Accept": "'application/json, text/plain, */*'",
+              "Origin": "'https://szcw.hue.edu.cn'",
+              "Referer": "'https://szcw.hue.edu.cn/xysf/aAppPage/index.aspx?type=1'",
+              "X-Requested-With": "'XMLHttpRequest'"
+            },
+            "bodyJson": "{'loudong': architectureKey, 'lc': floor}"
+          },
+          "rows": "jsonDecode(str(body['d']['Content']))",
+          "value": "str(item['AmMeter_ID'])",
+          "label": "str(item['RoomName'])",
+          "check": "str(body['d']['RetCode']) == 'T'",
+          "message": "str(body['d']['RetMsg'])",
+          "error": {
+            "zh-CN": "房间列表加载失败，请稍后重试",
+            "en": "房间列表加载失败，请稍后重试"
+          }
+        }
+      ]
+    },
+    {
+      "id": "timetable",
+      "kind": "timetable",
+      "title": {
+        "zh-CN": "课表",
+        "zh-TW": "課表",
+        "en": "Timetable"
+      },
+      "action": {
+        "zh-CN": "同步课表",
+        "en": "Sync timetable"
+      },
+      "request": {
+        "method": "POST",
+        "url": "'https://jwxt.hue.edu.cn/jsxsd/xskb/xskb_list.do'",
+        "contentType": "application/x-www-form-urlencoded",
+        "headers": {
+          "Accept": "'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'",
+          "Referer": "'https://jwxt.hue.edu.cn/jsxsd/xskb/xskb_list.do'",
+          "Origin": "'https://jwxt.hue.edu.cn'"
+        },
+        "body": [
+          [
+            "jx0404id",
+            "''"
+          ],
+          [
+            "cj0701id",
+            "''"
+          ],
+          [
+            "zc",
+            "''"
+          ],
+          [
+            "demo",
+            "''"
+          ],
+          [
+            "xnxq01id",
+            "''"
+          ],
+          [
+            "sfFD",
+            "'1'"
+          ]
+        ],
+        "raw": true
+      },
+      "once": true,
+      "probe": false,
+      "mergeAdjacent": false,
+      "totalWeeks": "let x = split(body, 'name=\"zc\"')[1]; let sel = split(x, '</select>')[0]; len(regexAll(sel, '<option value=\"([0-9]+)\"', 1))",
+      "term": "let x = split(body, 'name=\"xnxq01id\"')[1]; let sel = split(x, '</select>')[0]; regexFirst(sel, '<option value=\"([^\"]+)\"[^>]*selected', 1)",
+      "maxSections": "11",
+      "timeSlots": "[{number:1,start:'08:00',end:'09:40'},{number:2,start:'08:00',end:'09:40'},{number:3,start:'10:00',end:'11:40'},{number:4,start:'10:00',end:'11:40'},{number:5,start:'14:00',end:'15:40'},{number:6,start:'14:00',end:'15:40'},{number:7,start:'16:00',end:'17:40'},{number:8,start:'16:00',end:'17:40'},{number:9,start:'18:30',end:'20:10'},{number:10,start:'18:30',end:'20:10'},{number:11,start:'20:20',end:'21:05'}]",
+      "rows": "flatMap(htmlGrid(body, 'kbtable'), fn(cell) {\n  let col = int(cell['col']);\n  let raw = cell['html'];\n  let parts = split(raw, 'class=\"kbcontent\"');\n  let rest = len(parts) < 2 ? '' : parts[1];\n  let afterOpen = substring(rest, indexOf(rest, '>') + 1, len(rest));\n  let block = split(afterOpen, '</div>')[0];\n  let pieces = len(parts) < 2 || col < 1 || col > 7 ? [] : filter(split(block, '---------------------'), fn(piece) { len(regexFirst(piece, 'title=.周次.节次.[^>]*>([^<]+)<', 1)) > 0 });\n  map(pieces, fn(piece) {\n    let first = split(piece, '<br/>')[0];\n    let nm = trim(regexReplace(regexReplace(stripTags(first), '&nbsp;?[PO]$', ''), ' [PO]$', ''));\n    let ws = regexFirst(piece, 'title=.周次.节次.[^>]*>([^<]+)<', 1);\n    let brackets = split(ws, '[');\n    let weekText = split(brackets[0], '(')[0];\n    let secRaw = replace(split(brackets[1], ']')[0], '节', '');\n    let secs = contains(secRaw, '-') ? sections(secRaw, '') : [int(secRaw), int(secRaw)];\n    { day: col, name: nm, code: '', group: '', teacher: trim(stripTags(regexFirst(piece, 'title=.老师.[^>]*>([^<]+)<', 1))), room: trim(stripTags(regexFirst(piece, 'title=.教室.[^>]*>([^<]+)<', 1))), sections: secs, weeks: weekRanges(weekText), note: '' }\n  })\n})",
+      "row": {
+        "day": "int(row['day'])",
+        "name": "row['name']",
+        "code": "row['code']",
+        "group": "row['group']",
+        "teacher": "row['teacher']",
+        "room": "row['room']",
+        "sections": "row['sections']",
+        "weeks": "row['weeks']",
+        "note": "row['note']"
+      }
+    }
+  ]
+}
