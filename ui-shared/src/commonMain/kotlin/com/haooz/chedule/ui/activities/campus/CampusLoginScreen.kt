@@ -277,7 +277,8 @@ internal fun CampusLoginScreen(
             { backdrop, _ ->
                 val glassDisabled = AppMaterialSettings.isNoneTier()
                 val material = LocalTopBarMaterial.current
-                val glassAlpha: () -> Float = if (glassDisabled) { { 0f } } else material?.alpha ?: { 0f }
+                // 非无材质档时让搜索框始终处于玻璃状态，启用 SearchBar 的融球/水滴链
+                val glassAlpha: () -> Float = if (glassDisabled) { { 0f } } else { { 1f } }
                 val searchBackdrop = if (glassDisabled) null else backdrop
                 Column(Modifier.fillMaxWidth()) {
                     SearchBar(

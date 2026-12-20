@@ -70,6 +70,8 @@ fun computeSpecialGridLayout(
     dividerGap: Int,
     /** 本页可见课程/日程的时间区间（分钟，跨午夜已归一到 24:00）；节次课跨休段时同样撑开虚拟行。 */
     timeRanges: List<Pair<Int, Int>> = emptyList(),
+    /** 是否允许课程顶掉午休/晚休：false 时不为午休/晚休生成虚拟行，保留 24dp 分界带与横杠（旧版样式）。 */
+    allowBreakOverride: Boolean = true,
 ): SpecialGridLayout {
     val totalSections = morningSections + afternoonSections + eveningSections
     val dividerAfter = setOf(morningSections, morningSections + afternoonSections)
@@ -128,8 +130,8 @@ fun computeSpecialGridLayout(
         if (lo >= hi) return null
         return VirtualGridRow(kind, lo, hi, 0f, rowHeight(hi - lo))
     }
-    val lunchRow = breakRow(VirtualRowKind.LUNCH, gapWindow(lunchGapAfter))
-    val dinnerRow = breakRow(VirtualRowKind.DINNER, gapWindow(dinnerGapAfter))
+    val lunchRow = if (allowBreakOverride) breakRow(VirtualRowKind.LUNCH, gapWindow(lunchGapAfter)) else null
+    val dinnerRow = if (allowBreakOverride) breakRow(VirtualRowKind.DINNER, gapWindow(dinnerGapAfter)) else null
     val firstStart = sectionTimesOrdered.firstOrNull()?.start
     val lastEnd = sectionTimesOrdered.lastOrNull()?.end
     val beforeRow = firstStart?.let { first ->

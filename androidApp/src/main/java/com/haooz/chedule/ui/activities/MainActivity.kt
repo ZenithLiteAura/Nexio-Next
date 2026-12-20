@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.scale
 import com.haooz.chedule.data.platform.PrivacyConsent
+import com.haooz.chedule.data.platform.StatsReporter
 import com.haooz.chedule.data.platform.showToast
 import com.haooz.chedule.data.storage.AppStorage
 import com.haooz.chedule.data.util.ignoreFailure
@@ -216,6 +217,13 @@ class MainActivity : ComponentActivity() {
             CourseScheduleTheme {
                 // 隐私同意由首启引导接管，这里只观察状态。
                 val privacyAgreed by PrivacyConsent.consented.collectAsState()
+                // 匿名安装/活跃统计：仅在同意隐私政策后上报到 Nexio Next 自建云端；撤回同意后不再上报
+                LaunchedEffect(privacyAgreed) {
+                    if (privacyAgreed) {
+                        StatsReporter.reportActive()
+                        StatsReporter.reportInstallOnce()
+                    }
+                }
                 val router = rememberAppRouter()
                 // 主界面常驻底座的首层转场进度；栈恢复成非空时从 1 起步，避免白播进入动画。
                 val mainTransition = rememberNavTransitionState(

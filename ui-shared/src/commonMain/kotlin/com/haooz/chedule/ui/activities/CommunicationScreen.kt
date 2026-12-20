@@ -84,6 +84,14 @@ fun CommunicationScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             ArrowPreference(
+                                title = AboutStr.feedbackForm(),
+                                summary = AboutStr.feedbackFormSummary(),
+                                onClick = {
+                                    hapticFeedback.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                                    onOpenFeedback()
+                                }
+                            )
+                            ArrowPreference(
                                 title = AboutStr.feedbackOnGitHub(),
                                 summary = AboutStr.githubIssuesSummary(),
                                 onClick = {

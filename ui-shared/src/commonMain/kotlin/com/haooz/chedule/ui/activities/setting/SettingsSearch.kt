@@ -124,8 +124,8 @@ internal fun SettingsSearchHeader(
             // 列表滚过阈值，或内容不足一屏被向上顶出边缘（与全站判据同一支）
             state.listScrolled || pageEdge?.isUnderEdge(thresholdPx) == true
         }
-    // 无材质档：搜索框本来就没有玻璃，恒定 0
-    val glassAlpha: () -> Float = if (glassDisabled) NoGlassAlpha else material.alpha
+    // Nexio Next：只要不是无材质档，搜索框始终给足玻璃 alpha，让 SearchBar 的融球/水滴链在页面顶部也激活；无材质档仍为 0
+    val glassAlpha: () -> Float = if (glassDisabled) NoGlassAlpha else { { 1f } }
     val horizontalPadding = if (isTabletWidth()) 20.dp else 16.dp
     SettingsSearchField(
         query = state.query,
@@ -246,6 +246,12 @@ internal fun settingsSearchIndex(
         )
     )
     add(entry(schedule, SettingsStr.showNonCurrentWeek(), AppRoute.ScheduleSettings))
+    add(
+        entry(
+            schedule, SettingsStr.allowBreakOverride(), AppRoute.ScheduleSettings,
+            summary = SettingsStr.allowBreakOverrideSummary(),
+        )
+    )
     add(
         entry(
             schedule, SettingsStr.shiftMode(), AppRoute.ScheduleSettings,

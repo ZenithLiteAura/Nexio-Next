@@ -263,7 +263,7 @@ private fun FeedbackHistoryCard(
 
         // 与上方内容（说明 / 标题）之间 14dp
         Spacer(modifier = Modifier.height(14.dp))
-        FeedbackStageBar(status = record.status, kind = record.kind)
+        FeedbackStageBar(status = record.status, kind = record.kind, statusLabel = record.statusLabel)
 
         if (record.statusNote.isNotBlank()) {
             Spacer(modifier = Modifier.height(10.dp))

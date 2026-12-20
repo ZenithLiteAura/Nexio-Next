@@ -276,6 +276,6 @@ private fun RoadmapCard(record: RoadmapRecord) {
         }
         // 与上方内容（说明 / 官方回复）之间 14dp
         Spacer(modifier = Modifier.height(14.dp))
-        FeedbackStageBar(status = record.status, kind = record.kind)
+        FeedbackStageBar(status = record.status, kind = record.kind, statusLabel = record.statusLabel)
     }
 }

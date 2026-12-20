@@ -269,6 +269,7 @@ fun MainScheduleScreen(
     val showAddDialog by viewModel.showAddDialog.collectAsState()
     val showNonCurrentWeek by settingsViewModel.showNonCurrentWeek.collectAsState()
     val smartWeekend by settingsViewModel.smartWeekend.collectAsState()
+    val allowBreakOverride by settingsViewModel.allowBreakOverride.collectAsState()
     val morningSections by settingsViewModel.morningSections.collectAsState()
     val afternoonSections by settingsViewModel.afternoonSections.collectAsState()
     val eveningSections by settingsViewModel.eveningSections.collectAsState()
@@ -600,6 +601,7 @@ fun MainScheduleScreen(
         cardHeightPerSection,
         cardCornerRadius,
         showBreakDividers,
+        allowBreakOverride,
         showWeekGridLines,
         cardContentAlignment,
         cardTextColor,
@@ -628,6 +630,7 @@ fun MainScheduleScreen(
             cardHeightPerSection = cardHeightPerSection,
             cardCornerRadius = cardCornerRadius,
             showBreakDividers = showBreakDividers,
+            allowBreakOverride = allowBreakOverride,
             showWeekGridLines = showWeekGridLines,
             cardContentAlignment = cardContentAlignment,
             cardTextColor = cardTextColor,
@@ -900,6 +903,7 @@ private class WeekPageConfig(
     val cardHeightPerSection: Float,
     val cardCornerRadius: Float,
     val showBreakDividers: Boolean,
+    val allowBreakOverride: Boolean,
     val showWeekGridLines: Boolean,
     val cardContentAlignment: CardContentAlignment,
     val cardTextColor: CardTextColor,
@@ -1476,7 +1480,7 @@ private fun WeekGridPage(
             }
         }
     }
-    val grid = remember(config, virtualTimeRanges) {
+    val grid = remember(config, virtualTimeRanges, config.allowBreakOverride) {
         if (virtualTimeRanges.isEmpty()) {
             config.grid
         } else {
@@ -1489,6 +1493,7 @@ private fun WeekGridPage(
                 cardHeightPerSection = config.cardHeightPerSection,
                 dividerGap = if (config.showBreakDividers) 24 else 0,
                 timeRanges = virtualTimeRanges,
+                allowBreakOverride = config.allowBreakOverride,
             )
         }
     }

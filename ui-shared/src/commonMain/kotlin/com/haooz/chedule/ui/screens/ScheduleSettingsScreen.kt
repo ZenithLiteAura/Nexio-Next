@@ -89,6 +89,7 @@ fun ScheduleSettingsScreen(router: AppRouter) {
     val classStartTime by viewModel.classStartTime.collectAsState()
     val smartWeekend by settingsViewModel.smartWeekend.collectAsState()
     val showNonCurrentWeek by settingsViewModel.showNonCurrentWeek.collectAsState()
+    val allowBreakOverride by settingsViewModel.allowBreakOverride.collectAsState()
     val isShiftMode by shiftViewModel.isShiftMode.collectAsState()
 
     val hapticFeedback = LocalHapticFeedback.current
@@ -142,13 +143,13 @@ fun ScheduleSettingsScreen(router: AppRouter) {
         // 右侧取值 / 弹窗把手 / 作息名变化才重录，否则静止也会逐帧录整页
         recordKey = remember(
             totalWeeks, currentWeek, isSemesterStarted, classStartTime, smartWeekend,
-            showNonCurrentWeek, isShiftMode, timeConfig,
+            showNonCurrentWeek, allowBreakOverride, isShiftMode, timeConfig,
             showStartDateDialog, showCurrentWeekDialog, showTotalWeeksDialog,
             showSectionPicker, showShiftModeConfirmDialog, showNewSemesterDialog,
         ) {
             listOf(
                 totalWeeks, currentWeek, isSemesterStarted, classStartTime, smartWeekend,
-                showNonCurrentWeek, isShiftMode, timeConfig,
+                showNonCurrentWeek, allowBreakOverride, isShiftMode, timeConfig,
                 showStartDateDialog, showCurrentWeekDialog, showTotalWeeksDialog,
                 showSectionPicker, showShiftModeConfirmDialog, showNewSemesterDialog,
             )
@@ -308,6 +309,12 @@ fun ScheduleSettingsScreen(router: AppRouter) {
                                     title = SettingsStr.showNonCurrentWeek(),
                                     checked = showNonCurrentWeek,
                                     onCheckedChange = { settingsViewModel.setShowNonCurrentWeek(it) },
+                                )
+                                SwitchPreference(
+                                    title = SettingsStr.allowBreakOverride(),
+                                    summary = SettingsStr.allowBreakOverrideSummary(),
+                                    checked = allowBreakOverride,
+                                    onCheckedChange = { settingsViewModel.setAllowBreakOverride(it) },
                                 )
                             }
                         }

@@ -334,6 +334,8 @@ fun EducationalImportScreen(
                     WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
                 ),
             ) {
+                // 非无材质档：搜索框恒为玻璃态，激活 NexioUI 0.1.12 的融球与展开水滴链（不随页面顶部 alpha=0 而退化）
+                val searchGlassAlwaysAlpha = if (AppMaterialSettings.isNoneTier()) 0f else 1f
                 SearchBar(
                     modifier = Modifier.padding(
                         top = 8.dp,
@@ -350,8 +352,8 @@ fun EducationalImportScreen(
                             onExpandedChange = { searchExpanded = it },
                             label = ImportStr.searchSchool(),
                             backdrop = liquidGlassBackdrop,
-                            backdropAlpha = searchBackdropAlpha,
-                            shadowAlpha = searchShadowAlpha,
+                            backdropAlpha = searchGlassAlwaysAlpha,
+                            shadowAlpha = searchGlassAlwaysAlpha,
                             isLightTheme = { searchIsLightTheme },
                         )
                     },
@@ -363,7 +365,7 @@ fun EducationalImportScreen(
                         searchQuery = ""
                     },
                     backdrop = liquidGlassBackdrop,
-                    backdropAlpha = searchBackdropAlpha,
+                    backdropAlpha = searchGlassAlwaysAlpha,
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth()

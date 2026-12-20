@@ -98,15 +98,19 @@ private fun stageColor(stage: FeedbackStage): Color {
 fun FeedbackStageBar(
     status: String,
     kind: FeedbackKind,
+    statusLabel: String = "",
     modifier: Modifier = Modifier,
 ) {
     val theme = NexioTheme.colorScheme
     val stage = FeedbackStage.of(status)
-    val label = if (status == "pending") FeedbackStr.stagePending() else stage.label(kind)
+    // 进度条仍按原版 5 段推进，但文字必须与云端/后台的真实状态逐字一致：
+    // reviewing=评估中、done=开发完成、pending_release=开发完成待发版、released=已发版、rejected/duplicate=暂不采纳/重复提交。
+    // 本地按 kind 精确映射（in_progress: Bug 修复中 / Feature 开发中），未知状态用服务端 status_label 兜底。
+    val label = FeedbackStr.statusLabel(status, kind, statusLabel)
 
     if (stage == FeedbackStage.Closed) {
         Text(
-            text = FeedbackStr.stageClosedWithReason(FeedbackStr.statusLabel(status, kind)),
+            text = label,
             style = NexioTheme.textStyles.body2,
             color = theme.onSurfaceVariantSummary,
             modifier = modifier.fillMaxWidth(),

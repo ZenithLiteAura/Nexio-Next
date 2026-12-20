@@ -87,7 +87,7 @@ object AboutStr {
     val updateChannel = L("更新通道", "Update Channel", "更新通道", "更新通道", "更新チャンネル")
     val downloadSource = L("下载源", "Download Source", "下載源", "下載源", "ダウンロード元")
     val betaLockedGitee = L("Beta 通道已锁定 Gitee", "Gitee is locked for the Beta channel", "Beta 通道已鎖定 Gitee", "Beta 通道已鎖定 Gitee", "Beta チャンネルは Gitee に固定されています")
-    val downloadSourceSummary = L("GitHub：ZenithLiteAura/Nexio-Next · Gitee：ZenithLiteAura/nexio-next（只从你的仓库检查更新）", "GitHub: ZenithLiteAura/Nexio-Next · Gitee: ZenithLiteAura/nexio-next (updates only from your repositories)", "GitHub：ZenithLiteAura/Nexio-Next · Gitee：ZenithLiteAura/nexio-next（只從你的倉庫檢查更新）", "GitHub：ZenithLiteAura/Nexio-Next · Gitee：ZenithLiteAura/nexio-next（只從你的倉庫檢查更新）", "GitHub：ZenithLiteAura/Nexio-Next · Gitee：ZenithLiteAura/nexio-next（あなたのリポジトリのみから更新を確認）")
+    val downloadSourceSummary = L("选择应用更新的下载仓库", "Choose the repository for app updates", "選擇應用更新的下載倉庫", "選擇應用更新的下載倉庫", "アプリ更新のダウンロード元リポジトリを選択")
     val autoCheckUpdates = L("自动检查更新", "Auto-Check for Updates", "自動檢查更新", "自動檢查更新", "自動で更新を確認")
     val autoCheckUpdatesSummary = L("启动时自动检查是否有新版本", "Check for new versions on launch", "啟動時自動檢查是否有新版本", "啟動時自動檢查是否有新版本", "起動時に新しいバージョンがないか確認する")
     val updateReminder = L("更新提醒", "Update Reminder", "更新提醒", "更新提醒", "更新のお知らせ")

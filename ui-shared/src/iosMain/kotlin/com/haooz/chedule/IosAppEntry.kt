@@ -27,6 +27,7 @@ import com.haooz.chedule.data.platform.NexioLog
 import com.haooz.chedule.data.platform.PrivacyConsent
 import com.haooz.chedule.data.platform.ScheduleChangeSink
 import com.haooz.chedule.data.platform.ScheduleEffects
+import com.haooz.chedule.data.platform.StatsReporter
 import com.haooz.chedule.data.platform.showToast
 import com.haooz.chedule.data.storage.AppStorage
 import com.haooz.chedule.data.storage.CourseStorage
@@ -193,9 +194,16 @@ private val onHolidayDataChanged: () -> Unit = {
 @Composable
 internal fun NexioIosMain(host: IosAppHost) {
     val router = host.router
-    // 启动时同步隐私同意状态（Nexio Next：无自动公告、无匿名统计上报）
+    // 启动时同步隐私同意状态（Nexio Next：无自动公告；匿名统计仅在同意后上报自建云端）
     PrivacyConsent.refresh()
     val consented by PrivacyConsent.consented.collectAsState()
+    // 匿名安装/活跃统计：同意之后才发（冷启动时 refresh 已同步状态；首次同意发生在引导里，这里同样会触发）
+    LaunchedEffect(consented) {
+        if (consented) {
+            StatsReporter.reportActive()
+            StatsReporter.reportInstallOnce()
+        }
+    }
     // 注入自检：编译通过 ≠ 落盘与还原类型正确（Int/Long 不分）；降级为启动日志是唯一运行时证据。
     LaunchedEffect(Unit) {
         runCatching {

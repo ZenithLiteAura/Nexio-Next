@@ -151,7 +151,7 @@ expect fun createPlatformHttpService(timeouts: HttpTimeouts): HttpService
 /** 访问密钥请求头；App 开源，密钥可被逆向，只挡随手写脚本的，兜底靠服务端额度与预算。 */
 private const val ACCESS_KEY_HEADER = "X-Nexio-Key"
 
-/** 只看前缀会把 `nexioschedule.icu.evil.com` 也认成自家域名，必须要求主机后紧跟 `/`。 */
+/** 只看前缀会把 `api.nexio-next.invalid.evil.com` 也认成自家域名，必须要求主机后紧跟 `/`。 */
 private fun isOwnServer(url: String): Boolean {
     if (!url.startsWith(ApiEndpoints.BASE)) return false
     val rest = url.substring(ApiEndpoints.BASE.length)

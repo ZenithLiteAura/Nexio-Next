@@ -11,6 +11,7 @@ import com.haooz.chedule.data.model.SpecialBlock
 import com.haooz.chedule.data.model.TeachingWeekReorganization
 import com.haooz.chedule.data.repo.CourseRepository
 import com.haooz.chedule.data.repo.DayScheduleResolver
+import com.haooz.chedule.data.storage.AppStorage
 import com.haooz.chedule.data.util.plusDays
 import com.haooz.chedule.data.util.todayLocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -146,6 +147,18 @@ class SettingsViewModel : ViewModel() {
     private val _showNonCurrentWeek = MutableStateFlow(repository.getShowNonCurrentWeek())
     val showNonCurrentWeek: StateFlow<Boolean> = _showNonCurrentWeek.asStateFlow()
 
+    // Nexio Next 独立开关：是否允许课程顶掉午休/晚休横杠（全局显示偏好，AppStorage 保存，默认开=保持旧行为之前的整卡连续绘制）
+    private val _allowBreakOverride = MutableStateFlow(readAllowBreakOverride())
+    val allowBreakOverride: StateFlow<Boolean> = _allowBreakOverride.asStateFlow()
+
+    private fun readAllowBreakOverride(): Boolean =
+        AppStorage.store(BREAK_PREFS_NAME).getBoolean(KEY_ALLOW_BREAK_OVERRIDE, true)
+
+    fun setAllowBreakOverride(enabled: Boolean) {
+        _allowBreakOverride.value = enabled
+        AppStorage.store(BREAK_PREFS_NAME).edit { putBoolean(KEY_ALLOW_BREAK_OVERRIDE, enabled) }
+    }
+
     private val _morningSections = MutableStateFlow(repository.getMorningSections())
     val morningSections: StateFlow<Int> = _morningSections.asStateFlow()
 
@@ -251,6 +264,9 @@ class SettingsViewModel : ViewModel() {
 
         val newShowNonCurrentWeek = repository.getShowNonCurrentWeek()
         if (_showNonCurrentWeek.value != newShowNonCurrentWeek) _showNonCurrentWeek.value = newShowNonCurrentWeek
+
+        val newAllowBreakOverride = readAllowBreakOverride()
+        if (_allowBreakOverride.value != newAllowBreakOverride) _allowBreakOverride.value = newAllowBreakOverride
 
         val newMorningSections = repository.getMorningSections()
         if (_morningSections.value != newMorningSections) _morningSections.value = newMorningSections
@@ -456,5 +472,10 @@ class SettingsViewModel : ViewModel() {
     fun setClassDndMode(mode: Int) {
         _classDndMode.value = mode
         repository.setClassDndMode(mode)
+    }
+
+    private companion object {
+        const val BREAK_PREFS_NAME = "app_preferences"
+        const val KEY_ALLOW_BREAK_OVERRIDE = "allow_course_override_break"
     }
 }

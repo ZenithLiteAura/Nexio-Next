@@ -10,14 +10,14 @@ Nexio Next 基于原 Nexio 项目修改而来，感谢原 Nexio 项目及所有�
 - 自研「今日」时间轴 / 周视图 / 课程表，支持手指拖拽调课、桌面小组件、课前提醒。
 - 液态玻璃 / 柔光玻璃外观（基于 NexioUI 0.1.12、SoftGlass 0.1.10），支持深浅主题与多项外观自定义。
 - 校园生活：本机个人版本内置并锁定 **湖北第二师范学院** 本地校园功能包（统一认证自动登录、电费查询、自动同步教务课表），不提供云端功能包目录。
-- 独立克制：无云端公告弹窗、无自动匿名统计上报；不包含原项目的赞赏页、社群入口与云端反馈表单。
+- 自建云端：分享口令、应用内反馈 / 开发进度、AI 教务脚本上传均接入 ZenithLiteAura 自建云端；匿名安装 / 每日活跃统计仅在同意隐私政策后上报，设备标识由服务端 SHA-256 散列，不保存明文；无广告、无第三方商业统计。
 
 ## 下载与更新
 
 - GitHub Releases：<https://github.com/ZenithLiteAura/Nexio-Next/releases>
 - Gitee 仓库：<https://gitee.com/ZenithLiteAura/nexio-next>
 - 应用内「检查更新」只从上述两个仓库读取 Releases（GitHub / Gitee 可在设置里选择）。
-- 当前发布版本：**Nexio Next 1.0.1-1220**（versionCode 218，arm64-v8a）。
+- 当前发布版本：**Nexio Next 2.0.5**（versionCode 225，arm64-v8a）。
 
 ## 构建
 

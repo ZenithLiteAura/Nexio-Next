@@ -27,6 +27,8 @@ object SettingsStr {
     val smartWeekend = L("智能显示周末", "Smart Weekend Display", "智慧顯示週末", "智能顯示週末", "週末をスマートに表示")
     val smartWeekendSummary = L("开启后隐藏无课的周六日", "Hide weekends with no classes when enabled", "開啟後隱藏無課的週六日", "開啟後隱藏無課的週六日", "オンにすると、授業のない土曜・日曜を非表示にします")
     val showNonCurrentWeek = L("显示非本周课程", "Show Courses from Other Weeks", "顯示非本週課程", "顯示非本週課程", "他の週の授業を表示")
+    val allowBreakOverride = L("允许课程顶掉午休晚休", "Let Courses Override Break Dividers", "允許課程頂掉午休晚休", "允許課程頂掉午休晚休", "授業で昼休み・夕食休憩の区切りを上書きする")
+    val allowBreakOverrideSummary = L("关闭后保留午休和晚休横杠（旧版样式）", "Turn off to keep the lunch/dinner break dividers (legacy style)", "關閉後保留午休和晚休橫槓（舊版樣式）", "關閉後保留午休和晚休橫槓（舊版樣式）", "オフにすると昼休み・夕食休憩の区切り線を残します（旧バージョンの表示）")
     val yearN = L("%d年", "%d", "%d年", "%d年", "%d年")
     val monthN = L("%d月", "%d", "%d月", "%d月", "%d月")
     val selectCurrentWeek = L("选择当前周次", "Select Current Week", "選擇當前週次", "選擇當前週次", "現在の週を選択")
