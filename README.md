@@ -1,4 +1,5 @@
 
+# Nexio Next
 ## 特性
 
 - 本地优先：课表等数据保存在设备本地，可选 WebDAV 同步。
@@ -29,7 +30,6 @@
 ## 作者
 
 ZenithLiteAura
-# Nexio Next
 
 **由 ZenithLiteAura 维护的独立衍生版课程表应用（Android）。**
 
