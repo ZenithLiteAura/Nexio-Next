@@ -1,8 +1,3 @@
-# Nexio Next
-
-**由 ZenithLiteAura 维护的独立衍生版课程表应用（Android）。**
-
-Nexio Next 基于原 Nexio 项目修改而来，感谢原 Nexio 项目及所有开源贡献者。本仓库是独立的 Nexio Next 源码与发布仓库，不是原项目官方仓库。
 
 ## 特性
 
@@ -34,3 +29,8 @@ Nexio Next 基于原 Nexio 项目修改而来，感谢原 Nexio 项目及所有�
 ## 作者
 
 ZenithLiteAura
+# Nexio Next
+
+**由 ZenithLiteAura 维护的独立衍生版课程表应用（Android）。**
+
+Nexio Next 基于原 Nexio 项目修改而来，感谢原 Nexio 项目及所有开源贡献者。本仓库是独立的 Nexio Next 源码与发布仓库，不是原项目官方仓库。
